@@ -1,0 +1,28 @@
+{
+  "channelName": "查理学AI",
+  "seriesLabel": "制高点 · 深度报告解读",
+  "chapterBadgePrefix": "信号",
+  "sourcePrefix": "数据：",
+  "outroSlogan": "用数据，看懂 AI · 资本 · 秩序",
+  "tts": {
+    "voice": "zh-CN-YunxiNeural",
+    "rate": "+8%",
+    "speakChapterTitle": true,
+    "fixes": [
+      ["查理学AI", "查理学 AI"],
+      ["GPT-6.1", "GPT 6.1"],
+      ["GPT-5.6", "GPT 5.6"],
+      ["ZDR", "Z D R"]
+    ]
+  },
+  "cover": {
+    "headerSuffix": "制高点",
+    "eyebrow": "年度数据洞察",
+    "titleLines": [
+      [{ "text": "主标题第一行" }],
+      [{ "text": "核心 " }, { "text": "5 个", "accent": true }, { "text": " 信号" }]
+    ],
+    "tags": ["标签一", "标签二", "标签三", "标签四", "标签五"],
+    "footnote": "数据来源：官方报告原文核验"
+  }
+}
