@@ -2,7 +2,7 @@
 """Initialize a new WeChat Channels video episode workspace from the skill template.
 
 Usage:
-  python3 ~/.agents/skills/wechat-channels-video/scripts/init_episode.py /path/to/new-episode [--deps-from /path/to/prev-episode]
+  python3 ~/.agents/skills/wechat-channels-video-maker/scripts/init_episode.py /path/to/new-episode [--deps-from /path/to/prev-episode]
 """
 from __future__ import annotations
 import argparse

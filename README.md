@@ -1,4 +1,4 @@
-# wechat-channels-video
+# wechat-channels-video-maker
 
 微信视频号（WeChat Channels）数据驱动短视频端到端策划与 Remotion 自动化制作 Agent Skill。
 
@@ -11,12 +11,12 @@
 - **秒级单集脚手架（`scripts/init_episode.py`）**：支持 macOS APFS 写时复制（`cp -cR`）秒级克隆 `node_modules`，0 额外磁盘占用，通过 `src/episode.json` 参数化配置单集栏目抬头、封面与读音词典。
 - **词级语音与单行字幕对齐（`scripts/tts.py`）**：基于 `edge-tts` 提取 `WordBoundary` 时间锚点驱动图表动画，自带单行字幕加权宽度预警与 `|` 断句控制。
 - **预检与全片质检流水线（`scripts/render_episode.sh`）**：支持 `--preview` 关键帧样张拼图预检，以及 `--full` 全片渲染 + FFmpeg `-16 LUFS` 响度标准化 + 第 0 帧与 4×4 全片抽帧网格质检。
-- **P5 自动上传视频号草稿集成**：渲染完成后可无缝衔接配套子技能 [wechat-channels-draft](https://github.com/ajaxhe/wechat-channels-draft)，通过内置浏览器自动上传成片、3:4 封面、`≤16` 字短标题、分段描述与话题、智能匹配现有合集并保存至视频号助手草稿箱。
+- **P5 自动上传视频号草稿集成**：渲染完成后可无缝衔接配套子技能 [wechat-channels-video-publisher](https://github.com/ajaxhe/wechat-channels-video-publisher)，通过内置浏览器自动上传成片、3:4 封面、`≤16` 字短标题、分段描述与话题、智能匹配现有合集并保存至视频号助手草稿箱。
 
 ## 目录结构
 
 ```text
-wechat-channels-video/
+wechat-channels-video-maker/
 ├── SKILL.md                                  # Agent 执行工作流（P0 → P5）
 ├── assets/
 │   └── logo.jpg                              # 默认圆角品牌 Logo 素材
@@ -35,7 +35,7 @@ wechat-channels-video/
 
 ```bash
 # 1. 初始化新单集目录
-python3 ~/.agents/skills/wechat-channels-video/scripts/init_episode.py ~/.gemini/antigravity/scratch/my-episode
+python3 ~/.agents/skills/wechat-channels-video-maker/scripts/init_episode.py ~/.gemini/antigravity/scratch/my-episode
 
 # 2. 编辑 src/episode.json 与 script.md 后合成配音与时间轴
 cd ~/.gemini/antigravity/scratch/my-episode

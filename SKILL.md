@@ -1,5 +1,5 @@
 ---
-name: wechat-channels-video
+name: wechat-channels-video-maker
 description: >-
   微信视频号（WeChat Channels）数据驱动短视频端到端策划与 Remotion 自动化制作技能。
   专为「AI + 科技」同好人群打造（兼顾商业与产业视野），坚持“趣味相投、主理人自己爱看、数据扎实可核查”原则，
@@ -7,7 +7,7 @@ description: >-
   当用户提到「视频号」「生成视频号视频」「周更视频」「把报告/文章做成视频」「查理学AI 视频」「上传视频号草稿」或基于本技能迭代新版本视频时调用。
 ---
 
-# 微信视频号深度数据视频制作助手（wechat-channels-video）
+# 微信视频号深度数据视频制作助手（wechat-channels-video-maker）
 
 本技能将外部深度报告、行业数据或长文洞察，端到端转化为克制、可核查、高收藏率的**微信视频号 9:16 竖屏数据动画短视频**（含配音、词级同步字幕、动态数据图表、3:4 封面图与发布文案），支撑每周稳定高质量更新。
 
@@ -33,7 +33,7 @@ description: >-
 ### P1：一键初始化工程与词级语音对齐
 1. 运行初始化脚本创建独立工程（自动通过 APFS 写时复制秒级克隆 `node_modules`，零额外磁盘开销，并放入圆角 Logo 与基础组件）：
    ```bash
-   python3 ~/.agents/skills/wechat-channels-video/scripts/init_episode.py ~/.gemini/antigravity/scratch/<episode-slug>
+   python3 ~/.agents/skills/wechat-channels-video-maker/scripts/init_episode.py ~/.gemini/antigravity/scratch/<episode-slug>
    ```
 2. 编辑新工程下的 `src/episode.json`（配置栏目名、章节徽章前缀、封面标题与 5 个标签、TTS 发音修正词典）和 `script.md`（使用 `## S0 开场`、`## S2 信号一：...` 格式；超长分句用 `|` 标记字幕断点）。
 3. 生成配音与词级时间轴 `src/timing.json`：
@@ -63,14 +63,14 @@ description: >-
    - **3~5 个视频号短标题备选（硬性限制：总字符数必须 `≤ 16 字`，含中英文、数字与标点，英文前后不加空格）**，克制且有判断力，不写震惊体；
    - **极简正文（严控 180 ~ 240 字以内）**：1 句引子 + 4~5 个核心要点（**每条独立分段空行，仅用数字序号 emoji `1️⃣` `2️⃣` `3️⃣` `4️⃣` 标识，不堆砌花哨杂乱的装饰性 emoji**，单条不超过两行，禁用双引号强调概念词）+ 1 句互动真问题 + 精准话题标签；
    - **短促置顶核查评论**（用简洁圆点 `•` 分行标注原报告来源、核心章节对照与数据边界说明，不滥用 emoji，提升克制专业的信任感与收藏率）。
-2. **周更自我进化**：如果本次制作发现了新的排版技巧、TTS 读音坑点、新图表组件模式或用户审美偏好，立即将其沉淀回 `~/.agents/skills/wechat-channels-video/`（更新 `resources/template/` 或追加至 `references/visual-and-qa-checklist.md` 第四节）。
+2. **周更自我进化**：如果本次制作发现了新的排版技巧、TTS 读音坑点、新图表组件模式或用户审美偏好，立即将其沉淀回 `~/.agents/skills/wechat-channels-video-maker/`（更新 `resources/template/` 或追加至 `references/visual-and-qa-checklist.md` 第四节）。
 
 ### P5（配套子技能）：自动上传并保存视频号后台草稿
-当成片与文案确认定稿、或用户要求“上传到视频号草稿箱 / 自动存草稿”时，激活并调用配套子技能 **`wechat-channels-draft`**（本地路径 `../wechat-channels-draft/SKILL.md`，仓库：`https://github.com/ajaxhe/wechat-channels-draft`）：
-1. 阅读 `../wechat-channels-draft/SKILL.md` 及其操作手册 `../wechat-channels-draft/references/publish-draft-playbook.md`；
+当成片与文案确认定稿、或用户要求“上传到视频号草稿箱 / 自动存草稿”时，激活并调用配套子技能 **`wechat-channels-video-publisher`**（本地路径 `../wechat-channels-video-publisher/SKILL.md`，仓库：`https://github.com/ajaxhe/wechat-channels-video-publisher`）：
+1. 阅读 `../wechat-channels-video-publisher/SKILL.md` 及其操作手册 `../wechat-channels-video-publisher/references/publish-draft-playbook.md`；
 2. 运行子技能自带的暂存校验脚本，验证短标题 `≤ 16` 字并将成片与 3:4 封面暂存至当前会话 `<Artifact Directory Path>/browser_sandbox/uploads/`：
    ```bash
-   python3 ~/.gemini/config/skills/wechat-channels-draft/scripts/stage_draft_uploads.py \
+   python3 ~/.gemini/config/skills/wechat-channels-video-publisher/scripts/stage_draft_uploads.py \
      --episode-dir ~/.gemini/antigravity/scratch/<episode-slug> \
      --artifact-dir <Artifact Directory Path>
    ```
