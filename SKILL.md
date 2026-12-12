@@ -3,8 +3,8 @@ name: wechat-channels-video
 description: >-
   微信视频号（WeChat Channels）数据驱动短视频端到端策划与 Remotion 自动化制作技能。
   专为「AI + 科技」同好人群打造（兼顾商业与产业视野），坚持“趣味相投、主理人自己爱看、数据扎实可核查”原则，
-  内置「查理学AI」圆角品牌视觉模板、暖调人文科技感动态光晕背景、edge-tts 词级时间轴对齐字幕、3:4 封面生成与 -16 LUFS 响度标准化流水线。
-  当用户提到「视频号」「生成视频号视频」「周更视频」「把报告/文章做成视频」「查理学AI 视频」或基于本技能迭代新版本视频时调用。
+  内置「查理学AI」圆角品牌视觉模板、暖调人文科技感动态光晕背景、edge-tts 词级时间轴对齐字幕、3:4 封面生成、-16 LUFS 响度标准化及视频号后台自动上传保存草稿（P5 子技能）流水线。
+  当用户提到「视频号」「生成视频号视频」「周更视频」「把报告/文章做成视频」「查理学AI 视频」「上传视频号草稿」或基于本技能迭代新版本视频时调用。
 ---
 
 # 微信视频号深度数据视频制作助手（wechat-channels-video）
@@ -22,12 +22,12 @@ description: >-
 
 ---
 
-## 1. 标准五步周更工作流（P0 → P4）
+## 1. 标准六步周更工作流（P0 → P5）
 
 ### P0：受众切片与单集设计卡（先规划，有不确定随时确认）
 1. 阅读 [audience-persona-playbook.md](./references/audience-persona-playbook.md)，用“制高点四问”（定价权归属、成本曲线杠杆、地缘与基础设施版图、组织投票与合规红线）重切原始素材。
 2. 产出 **P0 单集设计卡 + 逐字稿草案**：
-   - 明确栏目后缀（如 `制高点` / `读报告`）、主命题、4~5 个核心信号（标明各自对应的科技/金融/政策看点与原图出处）、时长目标（推荐 `2分30秒 ~ 3分15秒`）。
+   - 明确顶部副标题（严格遵循 `{类型} · {报告标题}` 结构，目前类型固定为 `读报告`，如 `读报告 · 制高点`；后续新增类型再按需扩展）、主命题、4~5 个核心信号（标明各自对应的科技/金融/政策看点与原图出处）、时长目标（推荐 `2分30秒 ~ 2分55秒`）。
    - 若选题方向、叙事侧重或栏目命名存在多种高价值方案，先向用户简要展示并确认，再进入渲染环节。
 
 ### P1：一键初始化工程与词级语音对齐
@@ -59,8 +59,21 @@ description: >-
 2. 用 `read_file` 检查生成的 `out/first_frame.png`（确认第 0 帧饱满）和 `out/stills/qa_grid.jpg`（4×4 全片抽帧网格，确认无 `0%` 静止帧、无文字越界）。
 
 ### P4：发布包交付与技能自我迭代
-1. 在工程目录下生成 `post.md`，包含：
-   - 3 个克制且有判断力的备选标题（不写震惊体）；
-   - 面向“AI科技 + 金融 + 政策”受众的结构化摘要正文 + 数据边界说明 + 结尾互动真问题；
-   - 精准话题标签与**置顶核查评论**（引导观众按画面底部图号查证原报告，提升专业信任与收藏率）。
+1. 在工程目录下生成精简易读版 `post.md`（手机端高扫读体验，拒绝大段文字墙）：
+   - **3~5 个视频号短标题备选（硬性限制：总字符数必须 `≤ 16 字`，含中英文、数字与标点，英文前后不加空格）**，克制且有判断力，不写震惊体；
+   - **极简正文（严控 180 ~ 240 字以内）**：1 句引子 + 4~5 个核心要点（**每条独立分段空行，仅用数字序号 emoji `1️⃣` `2️⃣` `3️⃣` `4️⃣` 标识，不堆砌花哨杂乱的装饰性 emoji**，单条不超过两行，禁用双引号强调概念词）+ 1 句互动真问题 + 精准话题标签；
+   - **短促置顶核查评论**（用简洁圆点 `•` 分行标注原报告来源、核心章节对照与数据边界说明，不滥用 emoji，提升克制专业的信任感与收藏率）。
 2. **周更自我进化**：如果本次制作发现了新的排版技巧、TTS 读音坑点、新图表组件模式或用户审美偏好，立即将其沉淀回 `~/.agents/skills/wechat-channels-video/`（更新 `resources/template/` 或追加至 `references/visual-and-qa-checklist.md` 第四节）。
+
+### P5（配套子技能）：自动上传并保存视频号后台草稿
+当成片与文案确认定稿、或用户要求“上传到视频号草稿箱 / 自动存草稿”时，激活并调用配套子技能 **`wechat-channels-draft`**（本地路径 `../wechat-channels-draft/SKILL.md`，仓库：`https://github.com/ajaxhe/wechat-channels-draft`）：
+1. 阅读 `../wechat-channels-draft/SKILL.md` 及其操作手册 `../wechat-channels-draft/references/publish-draft-playbook.md`；
+2. 运行子技能自带的暂存校验脚本，验证短标题 `≤ 16` 字并将成片与 3:4 封面暂存至当前会话 `<Artifact Directory Path>/browser_sandbox/uploads/`：
+   ```bash
+   python3 ~/.gemini/config/skills/wechat-channels-draft/scripts/stage_draft_uploads.py \
+     --episode-dir ~/.gemini/antigravity/scratch/<episode-slug> \
+     --artifact-dir <Artifact Directory Path>
+   ```
+3. 调用 `browser` 子代理（`Model: "flash"`）打开 `https://channels.weixin.qq.com/platform/post/create`：
+   - 若无登录态，暂停引导用户在浏览器面板微信快捷登录/扫码；**确认已登录后务必重跑 `stage_draft_uploads.py` 恢复暂存文件，再用 `send_message` 唤醒同一 `conversationId` 续传**；
+   - 自动上传 `episode_video.mp4` 与 3:4 封面 `episode_cover.png`，填入 `1️⃣ 2️⃣ 3️⃣ 4️⃣` 空行分段描述与 `#话题`、`≤ 16` 字短标题，结合账号现有合集智能选择最匹配合集，勾选 `声明原创`、确认 `视频标注` 为 `无需标注`，最后点击 **`保存草稿`**（严禁误点 `发表`）。

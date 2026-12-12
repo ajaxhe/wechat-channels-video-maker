@@ -11,17 +11,18 @@
 - **秒级单集脚手架（`scripts/init_episode.py`）**：支持 macOS APFS 写时复制（`cp -cR`）秒级克隆 `node_modules`，0 额外磁盘占用，通过 `src/episode.json` 参数化配置单集栏目抬头、封面与读音词典。
 - **词级语音与单行字幕对齐（`scripts/tts.py`）**：基于 `edge-tts` 提取 `WordBoundary` 时间锚点驱动图表动画，自带单行字幕加权宽度预警与 `|` 断句控制。
 - **预检与全片质检流水线（`scripts/render_episode.sh`）**：支持 `--preview` 关键帧样张拼图预检，以及 `--full` 全片渲染 + FFmpeg `-16 LUFS` 响度标准化 + 第 0 帧与 4×4 全片抽帧网格质检。
+- **P5 自动上传视频号草稿集成**：渲染完成后可无缝衔接配套子技能 [wechat-channels-draft](https://github.com/ajaxhe/wechat-channels-draft)，通过内置浏览器自动上传成片、3:4 封面、`≤16` 字短标题、分段描述与话题、智能匹配现有合集并保存至视频号助手草稿箱。
 
 ## 目录结构
 
 ```text
 wechat-channels-video/
-├── SKILL.md                                  # Agent 执行工作流（P0 → P4）
+├── SKILL.md                                  # Agent 执行工作流（P0 → P5）
 ├── assets/
 │   └── logo.jpg                              # 默认圆角品牌 Logo 素材
 ├── references/
 │   ├── audience-persona-playbook.md          # 受众定位、12秒反问开场公式与现网数据复盘表
-│   └── visual-and-qa-checklist.md            # 竖屏安全区规格、10项刚性 QA 与 12 条实战避坑记录
+│   └── visual-and-qa-checklist.md            # 真机安全区规格、10项刚性 QA 与实战避坑记录
 ├── scripts/
 │   ├── init_episode.py                       # 一键初始化新单集独立工程
 │   ├── tts.py                                # 语音合成与词级时间轴生成

@@ -202,8 +202,8 @@ export const HBar: React.FC<{
   const show = useIn(at, 0.4);
   const w = Math.max(6, (value / max) * (width - 190) * p);
   return (
-    <div style={{ opacity: show * (dim ? 0.48 : 1), marginBottom: 30, width }}>
-      <div style={{ fontSize: 34, color: C.sub, marginBottom: 10, fontWeight: 600 }}>{label}</div>
+    <div style={{ opacity: show * (dim ? 0.48 : 1), marginBottom: 22, width }}>
+      <div style={{ fontSize: 33, color: C.sub, marginBottom: 8, fontWeight: 600 }}>{label}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <div style={{ width: w, height, background: color, borderRadius: 10 }} />
         <div style={{ fontFamily: NUM, fontSize: 48, fontWeight: 800, color, opacity: p }}>
@@ -305,7 +305,7 @@ export const Card: React.FC<{ style?: React.CSSProperties; children: React.React
 );
 
 /** Highlight standalone numbers without splitting model names like GPT-6.1 or V4.1 */
-const NUM_RE = /((?<![A-Za-z.\-])\d[\d.,]*\s*(?:%|×|倍|美元|个百分点|千万亿|万亿|万)?)/g;
+const NUM_RE = /((?<![A-Za-z.\-])\d[\d.,]*\s*(?:%|×|倍|亿美元|美元|个百分点|千万亿|万亿|万次|万|亿)?)/g;
 export const Highlight: React.FC<{ text: string; color?: string }> = ({
   text,
   color = C.accent,
@@ -391,14 +391,14 @@ export const SourceTag: React.FC<{ text: string }> = ({ text }) =>
 
 export const Chapter: React.FC<{
   index: number;
-  title: string;
+  title: React.ReactNode;
   dockAt: number;
   badgeText?: string;
 }> = ({ index, title, dockAt, badgeText }) => {
   const enter = useIn(0.05, 0.6);
   const dock = useIn(dockAt - 0.3, 0.7);
-  const y = interpolate(dock, [0, 1], [700, CONTENT_TOP - 70]);
-  const scale = interpolate(dock, [0, 1], [1, 0.62]);
+  const y = interpolate(dock, [0, 1], [700, CONTENT_TOP - 44]);
+  const scale = interpolate(dock, [0, 1], [1, 0.58]);
   return (
     <div
       style={{
@@ -476,7 +476,7 @@ export const Stage: React.FC<{
 };
 
 export const BrandOutro: React.FC<{ at: number }> = ({ at }) => (
-  <div style={{ marginTop: 180, display: "flex", flexDirection: "column", alignItems: "center" }}>
+  <div style={{ marginTop: 135, display: "flex", flexDirection: "column", alignItems: "center" }}>
     <Logo size={200} />
     <div style={{ fontSize: 104, fontWeight: 900, color: C.text, marginTop: 48 }}>
       {episode.channelName}

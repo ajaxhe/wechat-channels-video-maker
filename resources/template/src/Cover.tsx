@@ -12,7 +12,7 @@ export const Cover: React.FC = () => {
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       <Background />
-      <AbsoluteFill style={{ padding: "105px 88px", display: "flex", flexDirection: "column" }}>
+      <AbsoluteFill style={{ padding: "176px 88px 96px", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
           <Logo size={80} />
           <div style={{ fontSize: 40, fontWeight: 800, color: C.text }}>
@@ -21,7 +21,7 @@ export const Cover: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: 110, fontSize: 48, fontWeight: 700, color: C.sub }}>
+        <div style={{ marginTop: 82, fontSize: 48, fontWeight: 700, color: C.sub }}>
           {cover.eyebrow}
         </div>
 
@@ -43,7 +43,7 @@ export const Cover: React.FC = () => {
           ))}
         </div>
 
-        <div style={{ marginTop: 82, display: "flex", flexWrap: "wrap", gap: 18 }}>
+        <div style={{ marginTop: 68, display: "flex", flexWrap: "wrap", gap: 18 }}>
           {cover.tags.map((t, i) => (
             <div
               key={i}

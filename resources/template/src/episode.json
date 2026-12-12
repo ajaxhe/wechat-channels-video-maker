@@ -1,6 +1,6 @@
 {
   "channelName": "查理学AI",
-  "seriesLabel": "制高点 · 深度报告解读",
+  "seriesLabel": "读报告 · 报告简称",
   "chapterBadgePrefix": "信号",
   "sourcePrefix": "数据：",
   "outroSlogan": "用数据，看懂 AI · 资本 · 秩序",
@@ -16,7 +16,7 @@
     ]
   },
   "cover": {
-    "headerSuffix": "制高点",
+    "headerSuffix": "读报告 · 报告简称",
     "eyebrow": "年度数据洞察",
     "titleLines": [
       [{ "text": "主标题第一行" }],
