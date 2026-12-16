@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
-"""Generate per-scene voiceover with edge-tts and build subtitle/word timing JSON.
+"""Generate per-scene voiceover and build subtitle/word timing JSON.
 
-Reads configuration from src/episode.json and script from script.md.
+Supports two providers configured in src/episode.json (`tts.provider`):
+  - "edge" (default): Microsoft edge-tts (`zh-CN-YunxiNeural`, etc.)
+  - "volcengine": Volcengine Doubao Seed TTS 3.0 HTTP streaming API
+      Endpoint: https://voice.cn-beijing.volces.com/api/v3/text-to-speech/{voice}/streaming
+      API key lookup order:
+        1) env VOLCENGINE_SPEECH_API_KEY
+        2) env VOLC_TTS_API_KEY
+        3) ~/.config/volcengine-tts.env
+
 Outputs: public/audio/S*.mp3, src/timing.json
 """
 from __future__ import annotations
 import asyncio
+import base64
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
-import edge_tts
+import urllib.error
+import urllib.request
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT_AUDIO = ROOT / "public" / "audio"
@@ -23,6 +35,25 @@ CHAPTER_RE = re.compile(
 )
 
 
+def load_volc_api_key() -> str:
+    for k in ("VOLCENGINE_SPEECH_API_KEY", "VOLC_TTS_API_KEY"):
+        if os.environ.get(k):
+            return os.environ[k].strip()
+    env_file = pathlib.Path.home() / ".config" / "volcengine-tts.env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() in ("VOLCENGINE_SPEECH_API_KEY", "VOLC_TTS_API_KEY"):
+                return v.strip().strip('"').strip("'")
+    sys.exit(
+        "ERROR: Missing Volcengine TTS API key. Set VOLCENGINE_SPEECH_API_KEY "
+        "or write VOLC_TTS_API_KEY=... to ~/.config/volcengine-tts.env"
+    )
+
+
 def load_config():
     ep_path = ROOT / "src" / "episode.json"
     if ep_path.exists():
@@ -31,8 +62,16 @@ def load_config():
     else:
         tts_cfg = {}
     return {
+        "provider": tts_cfg.get("provider", "edge"),
         "voice": tts_cfg.get("voice", "zh-CN-YunxiNeural"),
         "rate": tts_cfg.get("rate", "+8%"),
+        "speed": tts_cfg.get("speed", 1.05),
+        "model_id": tts_cfg.get("model_id", "doubao-seed-tts-3.0"),
+        "language_code": tts_cfg.get("language_code", "zh"),
+        "sample_rate": tts_cfg.get("sample_rate", 24000),
+        "bit_rate": tts_cfg.get("bit_rate", 160000),
+        "instructions": tts_cfg.get("instructions", []),
+        "pronunciation_dictionary": tts_cfg.get("pronunciation_dictionary"),
         "speak_chapter": tts_cfg.get("speakChapterTitle", True),
         "fixes": tts_cfg.get(
             "fixes",
@@ -84,7 +123,7 @@ def split_phrases(text: str, maxw: float = 17.5):
     out = []
     long_warnings = []
     for p in parts:
-        disp = p.strip().rstrip("，。；：！|").strip()
+        disp = p.strip().rstrip("，。；：！|、").strip()
         if disp:
             wl = wlen(disp)
             if wl > maxw:
@@ -97,7 +136,26 @@ def norm(t: str) -> str:
     return "".join(c for c in t if c not in PUNCT).lower()
 
 
-async def synth(sid: str, text: str, cfg: dict):
+def probe_duration(path: pathlib.Path) -> float:
+    return float(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "csv=p=0",
+                str(path),
+            ]
+        ).strip()
+    )
+
+
+async def synth_edge(sid: str, text: str, cfg: dict):
+    import edge_tts
+
     tts_text = text.replace("|", "")
     for a, b in cfg["fixes"]:
         tts_text = tts_text.replace(a, b)
@@ -119,21 +177,102 @@ async def synth(sid: str, text: str, cfg: dict):
             )
     path = OUT_AUDIO / f"{sid}.mp3"
     path.write_bytes(audio)
-    dur = float(
-        subprocess.check_output(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-show_entries",
-                "format=duration",
-                "-of",
-                "csv=p=0",
-                str(path),
-            ]
-        ).strip()
+    return tts_text, words, probe_duration(path)
+
+
+def synth_volcengine(sid: str, text: str, cfg: dict, api_key: str):
+    tts_text = text.replace("|", "")
+    for a, b in cfg["fixes"]:
+        tts_text = tts_text.replace(a, b)
+
+    voice_id = cfg["voice"]
+    url = f"https://voice.cn-beijing.volces.com/api/v3/text-to-speech/{voice_id}/streaming"
+    voice_settings = {
+        "speed": cfg["speed"],
+        "fidelity_boost": True,
+    }
+    if cfg.get("instructions"):
+        voice_settings["instructions"] = cfg["instructions"]
+
+    body = {
+        "text": tts_text,
+        "model_id": cfg["model_id"],
+        "language_code": cfg["language_code"],
+        "output_format": {
+            "format": "mp3",
+            "sample_rate": cfg["sample_rate"],
+            "bit_rate": cfg["bit_rate"],
+        },
+        "voice_settings": voice_settings,
+        "enable_subtitle": True,
+    }
+    if cfg.get("pronunciation_dictionary"):
+        body["pronunciation_dictionary"] = cfg["pronunciation_dictionary"]
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "X-Api-Key": api_key,
+            "Content-Type": "application/json",
+            "X-Request-Id": str(uuid.uuid4()),
+        },
+        method="POST",
     )
-    return tts_text, words, dur
+
+    audio = bytearray()
+    words = []
+    finished = False
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8").strip()
+                if not line:
+                    continue
+                frame = json.loads(line)
+                ev = frame.get("event")
+                if ev == "audio" and frame.get("audio"):
+                    audio.extend(base64.b64decode(frame["audio"]))
+                elif ev == "alignment":
+                    for w in frame.get("words", []):
+                        st = float(w.get("startTime", 0.0))
+                        et = float(w.get("endTime", st))
+                        words.append(
+                            {
+                                "t": st,
+                                "d": max(0.0, et - st),
+                                "text": w.get("word", ""),
+                            }
+                        )
+                elif ev == "error":
+                    raise RuntimeError(f"Volcengine TTS error [{sid}]: {frame.get('error')}")
+                elif ev == "final":
+                    finished = bool(frame.get("is_final"))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        sys.exit(f"ERROR Volcengine TTS [{sid}] HTTP {e.code}: {err_body}")
+
+    if not finished or not audio:
+        sys.exit(f"ERROR Volcengine TTS [{sid}]: incomplete audio stream")
+
+    path = OUT_AUDIO / f"{sid}.mp3"
+    path.write_bytes(audio)
+
+    # Seed TTS 3.0 sometimes emits multi-digit numeric tokens as a ~30-50ms stub
+    # at the *end* of the spoken numeral (leaving a 0.3-1.8s gap after the previous
+    # token). Back-fill the real start time so subtitles and cue() fire on onset.
+    for i, w in enumerate(words):
+        if any(c.isdigit() for c in w["text"]) and w["d"] < 0.12 and i > 0:
+            prev = words[i - 1]
+            prev_end = prev["t"] + prev["d"]
+            gap = w["t"] - prev_end
+            if gap > 0.15:
+                pad = 0.22 if prev["text"].rstrip().endswith(("，", "。", "、", "；", "：", ",", ".")) else 0.05
+                new_t = min(w["t"], prev_end + pad)
+                w["d"] = round((w["t"] + w["d"]) - new_t, 3)
+                w["t"] = round(new_t, 3)
+
+    return tts_text, words, probe_duration(path)
 
 
 def align(display_text: str, tts_text: str, words: list):
@@ -170,13 +309,21 @@ def time_at(anchors: list, ci: int, end: bool = False) -> float:
 async def main():
     cfg = load_config()
     scenes = parse_script()
+    provider = cfg["provider"]
+    api_key = load_volc_api_key() if provider == "volcengine" else ""
+    print(f"TTS provider={provider} | voice={cfg['voice']}")
+
     result = []
     all_warnings = []
     for sc in scenes:
         full_text = sc["body_text"]
         if sc["chapter"] and cfg["speak_chapter"]:
             full_text = sc["title"] + "。" + full_text
-        tts_text, words, dur = await synth(sc["id"], full_text, cfg)
+        if provider == "volcengine":
+            tts_text, words, dur = synth_volcengine(sc["id"], full_text, cfg, api_key)
+        else:
+            tts_text, words, dur = await synth_edge(sc["id"], full_text, cfg)
+
         nd, anchors = align(full_text, tts_text, words)
         phrases, warns = split_phrases(full_text)
         for disp, wl in warns:
@@ -212,7 +359,7 @@ async def main():
         if sc["chapter"]:
             item["chapter"] = sc["chapter"]
         result.append(item)
-        print(f"{sc['id']} ({sc['title']}): {dur:.1f}s, {len(subs)} subs")
+        print(f"{sc['id']} ({sc['title']}): {dur:.1f}s, {len(subs)} subs, {len(words)} tokens")
 
     for w in all_warnings:
         print(w)

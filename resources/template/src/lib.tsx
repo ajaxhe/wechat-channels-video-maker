@@ -29,14 +29,35 @@ export const SCENES = timing as SceneData[];
 export const TOTAL_CHAPTERS = SCENES.reduce((m, s) => Math.max(m, s.chapter ?? 0), 0);
 export const scene = (id: string) => SCENES.find((s) => s.id === id)!;
 
-/** Time (s) when the n-th word containing `text` starts. */
+/** Time (s) when the n-th occurrence of `text` starts. Works with both word-level (edge-tts) and char-level (Volcengine Seed TTS 3.0) tokens. */
 export const cue = (s: SceneData, text: string, nth = 0): number => {
+  // 1) Fast path: single token contains `text`
   let k = 0;
   for (const w of s.words) {
     if (w.text.includes(text)) {
       if (k === nth) return w.t;
       k++;
     }
+  }
+  // 2) Fallback: match across concatenated tokens (essential for char-level timestamps)
+  let joined = "";
+  const charTimes: number[] = [];
+  for (const w of s.words) {
+    const clean = w.text.replace(/\s+/g, "");
+    for (const ch of clean) {
+      joined += ch;
+      charTimes.push(w.t);
+    }
+  }
+  const needle = text.replace(/\s+/g, "");
+  let pos = 0;
+  let hits = 0;
+  while (needle && pos <= joined.length) {
+    const idx = joined.indexOf(needle, pos);
+    if (idx < 0) break;
+    if (hits === nth) return charTimes[idx] ?? 0;
+    hits++;
+    pos = idx + 1;
   }
   console.warn(`cue not found: ${s.id} "${text}" #${nth}`);
   return 0;
@@ -397,8 +418,8 @@ export const Chapter: React.FC<{
 }> = ({ index, title, dockAt, badgeText }) => {
   const enter = useIn(0.05, 0.6);
   const dock = useIn(dockAt - 0.3, 0.7);
-  const y = interpolate(dock, [0, 1], [700, CONTENT_TOP - 44]);
-  const scale = interpolate(dock, [0, 1], [1, 0.58]);
+  const y = interpolate(dock, [0, 1], [680, 348]);
+  const scale = interpolate(dock, [0, 1], [1, 0.54]);
   return (
     <div
       style={{

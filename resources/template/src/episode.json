@@ -3,17 +3,17 @@
   "seriesLabel": "读报告 · 报告简称",
   "chapterBadgePrefix": "信号",
   "sourcePrefix": "数据：",
-  "outroSlogan": "用数据，看懂 AI · 资本 · 秩序",
+  "outroSlogan": "看懂 AI · 商业 · 产业的真实变化",
   "tts": {
-    "voice": "zh-CN-YunxiNeural",
-    "rate": "+8%",
+    "provider": "volcengine",
+    "model_id": "doubao-seed-tts-3.0",
+    "voice": "multi_male_ruyayichen_v3_uranus_bigtts",
+    "language_code": "zh",
+    "speed": 1.06,
+    "sample_rate": 24000,
+    "bit_rate": 160000,
     "speakChapterTitle": true,
-    "fixes": [
-      ["查理学AI", "查理学 AI"],
-      ["GPT-6.1", "GPT 6.1"],
-      ["GPT-5.6", "GPT 5.6"],
-      ["ZDR", "Z D R"]
-    ]
+    "fixes": []
   },
   "cover": {
     "headerSuffix": "读报告 · 报告简称",
