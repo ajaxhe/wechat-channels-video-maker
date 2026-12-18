@@ -21,11 +21,11 @@ export const Cover: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: 82, fontSize: 48, fontWeight: 700, color: C.sub }}>
+        <div style={{ marginTop: 64, fontSize: 42, fontWeight: 700, color: C.sub }}>
           {cover.eyebrow}
         </div>
 
-        <div style={{ marginTop: 22, fontSize: 112, fontWeight: 900, color: C.text, lineHeight: 1.18 }}>
+        <div style={{ marginTop: 18, fontSize: 112, fontWeight: 900, color: C.text, lineHeight: 1.18 }}>
           {(cover.titleLines as TitleSeg[][]).map((line, li) => (
             <React.Fragment key={li}>
               {li > 0 && <br />}
@@ -43,31 +43,39 @@ export const Cover: React.FC = () => {
           ))}
         </div>
 
-        <div style={{ marginTop: 68, display: "flex", flexWrap: "wrap", gap: 18 }}>
+        <div style={{ marginTop: 56, display: "flex", flexDirection: "column", gap: 18 }}>
           {cover.tags.map((t, i) => (
             <div
               key={i}
               style={{
-                fontSize: 34,
-                fontWeight: 700,
+                display: "flex",
+                alignItems: "center",
+                gap: 20,
+                fontSize: 40,
+                fontWeight: 800,
                 color: C.text,
                 background: C.card,
                 border: `2px solid ${C.line}`,
-                borderRadius: 14,
-                padding: "10px 22px",
+                borderRadius: 18,
+                padding: "18px 26px",
               }}
             >
               <span
                 style={{
-                  color: C.accent,
+                  color: C.bg,
+                  background: C.accent,
                   fontFamily: NUM,
+                  fontSize: 32,
                   fontWeight: 900,
-                  marginRight: 10,
+                  borderRadius: 10,
+                  padding: "4px 14px",
+                  letterSpacing: 1,
+                  flexShrink: 0,
                 }}
               >
-                {i + 1}
+                0{i + 1}
               </span>
-              {t}
+              <span>{t}</span>
             </div>
           ))}
         </div>
